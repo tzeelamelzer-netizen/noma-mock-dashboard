@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noma Security - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #2d3748;
+            scroll-behavior: smooth;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        /* Header */
+        .header {
+            background: #1e293b;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+        }
+
+        .logo img {
+            height: 32px;
+            width: auto;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-email {
+            font-size: 0.875rem;
+            color: #94a3b8;
+        }
+
+        .logout-btn {
+            background: #475569;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+
+        .logout-btn:hover {
+            background: #334155;
+        }
+
+        /* Navigation */
+        .nav {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0 2rem;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-item {
+            padding: 1rem 0;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .nav-item.active {
+            border-bottom-color: #3b82f6;
+            color: #3b82f6;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            color: #3b82f6;
+        }
+
+        .section {
+            scroll-margin-top: 100px;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #1e293b;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .metric-label {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+        }
+
+        .info-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            background: #cbd5e1;
+            color: white;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: help;
+            position: relative;
+            margin-left: auto;
+        }
+
+        .info-icon:hover {
+            background: #3b82f6;
+        }
+
+        .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-bottom: 8px;
+            padding: 0.75rem;
+            background: #1e293b;
+            color: white;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            line-height: 1.4;
+            width: 220px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: opacity 0.2s, visibility 0.2s;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: #1e293b;
+        }
+
+        .info-icon:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-change {
+            font-size: 0.875rem;
+            color: #10b981;
+        }
+
+        .metric-change.negative {
+            color: #ef4444;
+        }
+
+        .metric-change::before {
+            content: "▲ ";
+        }
+
+        .metric-change.negative::before {
+            content: "▼ ";
+        }
+
+        /* Chart */
+        .chart-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart {
+            height: 200px;
+            background: linear-gradient(to top, #f8fafc 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            position: relative;
+            padding: 1rem;
+        }
+
+        .chart-line {
+            position: absolute;
+            bottom: 1rem;
+            left: 3rem;
+            right: 1rem;
+            height: 140px;
+        }
+
+        .chart-line svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Table */
+        .table-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .view-all {
+            color: #3b82f6;
+            font-size: 0.875rem;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .view-all:hover {
+            text-decoration: underline;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.75rem;
+            font-size: 0.875rem;
+            color: #64748b;
+            font-weight: 500;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td {
+            padding: 1rem 0.75rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.875rem;
+        }
+
+        .severity-high {
+            color: #ef4444;
+            font-weight: 600;
+        }
+
+        .severity-med {
+            color: #f59e0b;
+            font-weight: 600;
+        }
+
+        .action-blocked {
+            background: #fef2f2;
+            color: #dc2626;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .action-sanitize {
+            background: #fef3c7;
+            color: #d97706;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        /* Threat Categories */
+        .threat-categories {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .threat-item {
+            margin-bottom: 1rem;
+        }
+
+        .threat-name {
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .threat-bar {
+            height: 24px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .threat-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #2563eb);
+            display: flex;
+            align-items: center;
+            padding: 0 0.5rem;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .time-filter {
+            float: right;
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <img src="https://noma.security/wp-content/uploads/Noma-Security-logo.svg" alt="Noma Security">
+            </div>
+            <div class="user-menu">
+                <span class="user-email">user@company.com</span>
+                <button class="logout-btn">Logout</button>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="#dashboard" class="nav-item active">Dashboard</a></li>
+                <li><a href="#policies" class="nav-item">Policies</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div id="dashboard" class="section">
+                <h1 class="section-title">📊 Security Overview - Last 24 Hours</h1>
+
+            <!-- Metrics Grid -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">
+                        📊 Total Requests
+                        <span class="info-icon">
+                            i
+                            <span class="tooltip">Total number of LLM requests processed through Noma Security in the last 24 hours</span>
+                        </span>
+                    </div>
+                    <div class="metric-value">125,847</div>
+                    <div class="metric-change">12% ↑</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">
+                        🚨 Threats Blocked
+                        <span class="info-icon">
+                            i
+                            <span class="tooltip">Number of malicious prompts detected and blocked by input/output guardrails</span>
+                        </span>
+                    </div>
+                    <div class="metric-value">342</div>
+                    <div class="metric-change negative">8% ↓</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">
+                        ⚠️ Sanitized
+                        <span class="info-icon">
+                            i
+                            <span class="tooltip">Requests containing PII or sensitive data that were automatically cleaned and allowed</span>
+                        </span>
+                    </div>
+                    <div class="metric-value">89</div>
+                    <div class="metric-change">15% ↑</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">
+                        ✅ Alert Rate
+                        <span class="info-icon">
+                            i
+                            <span class="tooltip">Percentage of requests triggering security alerts. Normal range is 0.1% - 0.5%</span>
+                        </span>
+                    </div>
+                    <div class="metric-value">0.34%</div>
+                    <div class="metric-change" style="color: #64748b;">Normal</div>
+                </div>
+            </div>
+
+            <!-- Threat Trends Chart -->
+            <div class="chart-container">
+                <div class="chart-title">
+                    📈 Threat Activity
+                    <span class="time-filter">Hour | Day | Week | Month</span>
+                </div>
+                <div class="chart">
+                    <div class="chart-line">
+                        <svg viewBox="0 0 800 140" preserveAspectRatio="none">
+                            <polyline
+                                fill="none"
+                                stroke="#3b82f6"
+                                stroke-width="3"
+                                points="0,100 50,95 100,85 150,90 200,70 250,75 300,60 350,65 400,50 450,55 500,45 550,40 600,50 650,60 700,55 750,65 800,70"
+                            />
+                            <polyline
+                                fill="rgba(59, 130, 246, 0.1)"
+                                stroke="none"
+                                points="0,100 50,95 100,85 150,90 200,70 250,75 300,60 350,65 400,50 450,55 500,45 550,40 600,50 650,60 700,55 750,65 800,70 800,140 0,140"
+                            />
+                        </svg>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 0.5rem; font-size: 0.75rem; color: #64748b;">
+                    12am  2am  4am  6am  8am  10am  12pm  2pm  4pm  6pm  8pm  10pm  12am
+                </div>
+            </div>
+
+            <!-- Recent Security Events -->
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="chart-title">🚨 Recent Security Events</div>
+                    <a href="#" class="view-all">View All →</a>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Type</th>
+                            <th>Severity</th>
+                            <th>Action</th>
+                            <th>Endpoint</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>14:32:15</td>
+                            <td>Prompt Injection</td>
+                            <td class="severity-high">🔴 High</td>
+                            <td><span class="action-blocked">Blocked</span></td>
+                            <td>/chat-api</td>
+                        </tr>
+                        <tr>
+                            <td>14:28:43</td>
+                            <td>Data Exfiltration</td>
+                            <td class="severity-med">🟡 Med</td>
+                            <td><span class="action-blocked">Blocked</span></td>
+                            <td>/support</td>
+                        </tr>
+                        <tr>
+                            <td>14:25:19</td>
+                            <td>Jailbreak Attempt</td>
+                            <td class="severity-high">🔴 High</td>
+                            <td><span class="action-blocked">Blocked</span></td>
+                            <td>/chat-api</td>
+                        </tr>
+                        <tr>
+                            <td>14:20:07</td>
+                            <td>PII Detected</td>
+                            <td class="severity-med">🟡 Med</td>
+                            <td><span class="action-sanitize">Sanitize</span></td>
+                            <td>/support</td>
+                        </tr>
+                        <tr>
+                            <td>14:15:33</td>
+                            <td>Role Confusion</td>
+                            <td class="severity-med">🟡 Med</td>
+                            <td><span class="action-blocked">Blocked</span></td>
+                            <td>/assistant</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Threat Categories -->
+            <div class="threat-categories">
+                <div class="chart-title">🎯 Top Threat Categories</div>
+                
+                <div class="threat-item">
+                    <div class="threat-name">
+                        <span>Prompt Injection</span>
+                        <span>78% (267)</span>
+                    </div>
+                    <div class="threat-bar">
+                        <div class="threat-bar-fill" style="width: 78%;"></div>
+                    </div>
+                </div>
+
+                <div class="threat-item">
+                    <div class="threat-name">
+                        <span>Data Exfiltration</span>
+                        <span>12% (41)</span>
+                    </div>
+                    <div class="threat-bar">
+                        <div class="threat-bar-fill" style="width: 12%;"></div>
+                    </div>
+                </div>
+
+                <div class="threat-item">
+                    <div class="threat-name">
+                        <span>Jailbreak Attempts</span>
+                        <span>6% (21)</span>
+                    </div>
+                    <div class="threat-bar">
+                        <div class="threat-bar-fill" style="width: 6%;"></div>
+                    </div>
+                </div>
+
+                <div class="threat-item">
+                    <div class="threat-name">
+                        <span>PII Leakage</span>
+                        <span>4% (13)</span>
+                    </div>
+                    <div class="threat-bar">
+                        <div class="threat-bar-fill" style="width: 4%;"></div>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <!-- Policies Section -->
+            <div id="policies" class="section">
+                <h1 class="section-title">🛡️ Security Policies</h1>
+                <div class="table-container">
+                    <div style="padding: 3rem; text-align: center; color: #64748b;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">🛡️</div>
+                        <h3 style="margin-bottom: 0.5rem; color: #1e293b;">Policy Management</h3>
+                        <p>Configure and manage security policies for your LLM endpoints</p>
+                        <button style="margin-top: 1.5rem; padding: 0.75rem 1.5rem; background: #3b82f6; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.875rem; font-weight: 500;">
+                            + Create New Policy
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Handle navigation active state
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                // Remove active class from all items
+                document.querySelectorAll('.nav-item').forEach(navItem => {
+                    navItem.classList.remove('active');
+                });
+                // Add active class to clicked item
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
+
